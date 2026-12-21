@@ -409,6 +409,14 @@ footer{border-top:0;text-align:left}
 .une{position:relative}.une>.zoom{aspect-ratio:16/10}
 .quand{position:absolute;left:12px;top:12px;background:#fff;color:#101b36;border-radius:12px;padding:8px 12px;text-align:center;line-height:1.1;box-shadow:0 8px 20px -8px #0008}
 .quand b{display:block;font:700 1.5rem/1 var(--serif);color:#0b5d3b}.quand span{display:block;font:800 .72rem var(--sans);text-transform:uppercase}.quand small{display:block;font-size:.65rem}
+.alb{position:relative;display:block;aspect-ratio:1;border:0;padding:0;border-radius:14px;overflow:hidden;background:#dfe6e1;cursor:pointer;box-shadow:0 1px 2px #0002;transition:transform .25s var(--ease),box-shadow .25s}
+.alb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--ease)}
+.alb:hover img{transform:scale(1.06)}.alb:hover{box-shadow:0 14px 28px -16px #0007}
+.alb.multi{box-shadow:6px 6px 0 -1px #fff,6px 6px 0 0 #0003,12px 12px 0 -2px #fff,12px 12px 0 -1px #0002;margin:0 12px 12px 0}
+.alb-t{position:absolute;left:0;right:0;bottom:0;padding:34px 12px 10px;background:linear-gradient(transparent,#000c);color:#fff;text-align:left;display:flex;flex-direction:column;gap:2px}
+.alb-t b{font:700 .92rem/1.25 var(--sans);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.alb-t small{font:500 .74rem var(--sans);opacity:.85}
+.alb .nb{top:10px;bottom:auto}
+#last .alb{aspect-ratio:1}
 .nb{position:absolute;right:12px;bottom:12px;background:#000a;color:#fff;border-radius:99px;padding:3px 11px;font:700 .74rem var(--sans);pointer-events:none}
 .ft{padding:16px 18px 20px;gap:10px}.ft h3{font-size:1.25rem}
 .axe{justify-self:start;background:var(--soft);border:1px solid var(--line);border-radius:99px;padding:2px 11px;font:800 .7rem var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--green)}
@@ -513,7 +521,7 @@ fieldset{border:0;padding:0;margin:0;min-width:0}legend{font-weight:700;font-siz
 .apg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .apg .zoom{display:block;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;padding:0;border:0;background:var(--soft);cursor:zoom-in;box-shadow:var(--sh)}
 .apg .zoom img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}.apg .zoom:hover img{transform:scale(1.05)}
-.apg .zoom:first-child{grid-column:1/-1;aspect-ratio:16/10}
+.apg .zoom:first-child{grid-column:1/-1;aspect-ratio:16/10}.apg .alb:first-child{grid-column:1/-1;aspect-ratio:16/10}.apg .alb.multi{margin:0 12px 12px 0}
 @media(min-width:760px){.apg{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.apg .zoom{aspect-ratio:1}.apg .zoom:first-child{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}}
 
 #iafab{width:60px;height:60px;bottom:calc(138px + env(safe-area-inset-bottom));background:var(--navy);border:2px solid var(--gold);padding:0;cursor:pointer;overflow:visible}
@@ -992,14 +1000,17 @@ const etatVide=m=>panne?'Impossible de charger les publications. Rechargez la pa
 function rubrique(h){const[t,p,v,ok]=RUB[h],l=liste.map(lire).filter(ok);$('t-h').textContent=t;
 $$('.rubs a').forEach(c=>c.setAttribute('aria-selected',c.hash==='#'+h));
 $('liste').replaceChildren(...l.map(fiche));$('vide-bloc').hidden=!!l.length;$('vide').textContent=etatVide(v)}
+function album(a){const l=a.images.map(src=>({src,titre:a.titre})),b=el('button','alb'),im=el('img'),n=l.length;b.type='button';b.setAttribute('aria-label','Ouvrir l’album : '+a.titre+' ('+n+' photo'+(n>1?'s':'')+')');
+if(n>1)b.classList.add('multi');im.src=l[0].src;im.alt=a.titre;im.loading='lazy';im.decoding='async';
+const c=el('span','alb-t');c.append(el('b','',a.titre),el('small','',(a.lieu?a.lieu+' · ':'')+jour(a.date)));b.append(im,c);if(n>1)b.append(el('span','nb',n+' photos'));b.onclick=()=>ouvrir(l,0);return b}
 function galerie(){const l=liste.map(lire).filter(a=>gcat===0||gcat===6&&ytId(a.video)||a.axe===AXES[gcat-1]),ph=[],vd=[];
-for(const a of l){if(gcat!==6)a.images.forEach(src=>ph.push({src,titre:a.titre}));const id=ytId(a.video);if(id)vd.push(video(id,a.titre))}
-$('gal').replaceChildren(...vd,...ph.map((v,i)=>vignette(v.src,v.titre,ph,i)));$('gvide').hidden=!!(ph.length+vd.length);$('gvide').textContent=etatVide(gcat?'Rien dans cette catégorie pour le moment.':'Aucune photo publiée pour le moment.')}
+for(const a of l){if(gcat!==6&&a.images.length)ph.push(album(a));const id=ytId(a.video);if(id)vd.push(video(id,a.titre))}
+$('gal').replaceChildren(...vd,...ph);$('gvide').hidden=!!(ph.length+vd.length);$('gvide').textContent=etatVide(gcat?'Rien dans cette catégorie pour le moment.':'Aucune photo publiée pour le moment.')}
 chips($('gcats'),['Toutes',...AXES,'Vidéos'],i=>{gcat=i;galerie()});
 function afficher(){liste.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
 const l=liste.map(lire);
-const ph=[...l.map(a=>a.images[0]&&{src:a.images[0],titre:a.titre}),...l.flatMap(a=>a.images.slice(1).map(src=>({src,titre:a.titre})))].filter(Boolean).slice(0,5);
-$('last').replaceChildren(...ph.map((v,i)=>vignette(v.src,v.titre,ph,i)));if(['','accueil'].includes(location.hash.slice(1)))$('apercu').hidden=!ph.length;
+const ph=l.filter(a=>a.images.length).slice(0,5);
+$('last').replaceChildren(...ph.map(a=>album(a)));if(['','accueil'].includes(location.hash.slice(1)))$('apercu').hidden=!ph.length;
 $('gestion').replaceChildren(...l.map((a,n)=>{const orig=liste[n],li=el('li'),b=el('button','chip','Supprimer');b.type='button';let sur=false;
 b.onclick=async()=>{if(orig.hub){dire('Cette publication se gère depuis l’espace Secrétariat.');return}if(!sur){sur=true;b.textContent='Confirmer ?';setTimeout(()=>{sur=false;b.textContent='Supprimer'},3000);return}
 try{if(!demo)await api('/api/activities/'+orig.id,{method:'DELETE'});liste=liste.filter(x=>x!==orig);afficher();dire('Publication supprimée.')}catch(e){dire(e.message)}};
@@ -1037,14 +1048,14 @@ function connecte(oui){$('login').hidden=oui;$('admin').hidden=!oui}
 const sha=async t=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('alrabaj:'+t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return'p:'+t}};
 const codeOk=async t=>{let h='';try{h=localStorage.getItem('codeAcces')||''}catch{}return await sha(t)===(h||await sha('2026'))};
 $('login').onsubmit=async e=>{e.preventDefault();const t=$('mdp').value;dire('Vérification…');
-if(!await codeOk(t)){dire('Code incorrect.');return}
+if(demo){if(!await codeOk(t)){dire('Code incorrect.');return}}else{try{await api('/api/activities/auth',{headers:{Authorization:'Bearer '+encodeURIComponent(t)}})}catch(x){dire(/incorrect|refus/i.test(x.message)?'Code incorrect.':x.message);return}}
 cle=t;try{sessionStorage.setItem('cle',cle)}catch{}$('mdp').value='';connecte(true);dire('')};
 $('chcode').onsubmit=async e=>{e.preventDefault();const o=$('c-old').value,n=$('c-new').value;
-if(!await codeOk(o)){dire('Le code actuel est incorrect.');return}
+if(demo&&!await codeOk(o)){dire('Le code actuel est incorrect.');return}
 if(n!==$('c-new2').value){dire('Les deux nouveaux codes ne sont pas identiques.');return}
 if(n.length<4){dire('Le nouveau code doit avoir 4 caractères au moins.');return}
-try{localStorage.setItem('codeAcces',await sha(n))}catch{dire('Impossible d\'enregistrer le code sur cet appareil.');return}
-cle=n;try{sessionStorage.setItem('cle',cle)}catch{}$('chcode').reset();dire('Code modifié sur cet appareil.')};
+if(demo){try{localStorage.setItem('codeAcces',await sha(n))}catch{dire('Impossible d\'enregistrer le code sur cet appareil.');return}}else{try{await api('/api/activities/code',{method:'POST',headers:{Authorization:'Bearer '+encodeURIComponent(o),'Content-Type':'application/json'},body:JSON.stringify({nouveau:n})})}catch(x){dire(/incorrect/i.test(x.message)?'Le code actuel est incorrect.':x.message);return}}
+cle=n;try{sessionStorage.setItem('cle',cle)}catch{}$('chcode').reset();dire(demo?'Code modifié sur cet appareil.':'Code modifié. Utilisez-le à la prochaine connexion.')};
 $('logout').onclick=()=>{cle='';try{sessionStorage.removeItem('cle')}catch{}connecte(false);dire('')};
 ['',...AXES].forEach(a=>{const o=el('option','',a||'Aucune');o.value=a;$('axe').append(o)});
 async function reduire(file){const img=await createImageBitmap(file);let max=1400,q=.8;
