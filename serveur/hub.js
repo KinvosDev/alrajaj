@@ -63,7 +63,7 @@ export async function onRequest({request,env,params}){
  if(p==='/media'&&M==='POST'){if(sp!=='secretariat')return J({erreur:'Interdit'},403);const b=await request.json();if(!/^\w{4,40}$/.test(b.id||'')||!b.data||String(b.data).length>14e6)return J({erreur:'Fichier invalide ou trop lourd (10 Mo maximum)'},413);
   await env.HUB.put('media:'+b.id,JSON.stringify({mime:String(b.mime||'application/octet-stream').slice(0,80),name:String(b.name||'fichier').slice(0,120),data:b.data}));return J({ok:1})}
  if(p==='/pub'&&M==='POST'){if(sp!=='secretariat')return J({erreur:'Interdit'},403);const b=await request.json(),S=(x,n)=>String(x||'').slice(0,n),W=x=>S(x,40).replace(/\W/g,''),
-  items=(b.items||[]).slice(0,100).map(x=>({id:W(x.id),rub:S(x.rub,20),axe:S(x.axe,60),titre:S(x.titre,120),date:S(x.date,10),lieu:S(x.lieu,120),desc:S(x.desc,1500),res:S(x.res,400),video:S(x.video,200),images:(x.images||[]).slice(0,6).map(W),docs:(x.docs||[]).slice(0,3).map(d=>({id:W(d.id),name:S(d.name,120),dl:!!d.dl}))})),
+  items=(b.items||[]).slice(0,100).map(x=>({id:W(x.id),rub:S(x.rub,20),axe:S(x.axe,60),titre:S(x.titre,120),date:S(x.date,10),lieu:S(x.lieu,120),desc:S(x.desc,1500),res:S(x.res,400),video:S(x.video,200),images:(x.images||[]).slice(0,12).map(W),docs:(x.docs||[]).slice(0,8).map(d=>({id:W(d.id),name:S(d.name,120),dl:!!d.dl}))})),
   keep=new Set(items.flatMap(x=>[...x.images,...x.docs.map(d=>d.id)])),old=await env.HUB.get('pub:index');
   if(old)for(const x of JSON.parse(old).items)for(const i of [...x.images,...(x.docs||[]).map(d=>d.id)])if(!keep.has(i)){await env.HUB.delete('media:'+i);await env.HUB.delete('ro:'+i)}
   for(const x of items)for(const d of x.docs){if(d.dl)await env.HUB.delete('ro:'+d.id);else await env.HUB.put('ro:'+d.id,'1')}
